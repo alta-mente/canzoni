@@ -5,6 +5,8 @@ import { useAudio, useAudioTime } from '../context/NativeAudioContext';
 import { useTheme } from '../context/ThemeContext';
 import { VinylCarousel } from './VinylCarousel';
 import { VinylBackCover } from './VinylBackCover';
+import { VinylSpineShelf } from './VinylSpineShelf';
+import { vinylCrackle } from '../utils/vinylCrackle';
 import { 
   Play, 
   Pause, 
@@ -23,7 +25,9 @@ import {
   Sliders,
   X,
   Copy,
-  Check
+  Check,
+  Disc,
+  Library
 } from 'lucide-react';
 
 const EditorialSwissView = lazy(() =>
@@ -148,21 +152,86 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
   const [showCanvasBackground, setShowCanvasBackground] = useState<boolean>(true);
   const [showTracklist, setShowTracklist] = useState<boolean>(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
+  const [showSpineShelf, setShowSpineShelf] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('canzoni_spine_shelf') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [crackleEnabled, setCrackleEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('canzoni_vinyl_crackle') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [showLyricsModal, setShowLyricsModal] = useState<boolean>(() => {
     const initialRoute = (typeof window !== 'undefined' && (window as any).__INITIAL_SEO_ROUTE__) || null;
     return Boolean(initialRoute?.openLyrics);
   });
   const [copiedLyrics, setCopiedLyrics] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const prevTrackForCrackleRef = useRef<string | null>(null);
 
   const activeTrack = currentAlbum.tracks[currentIndex] || currentAlbum.tracks[0];
   // Track-specific video canvas takes precedence over album-level fallback video
   const activeVideoSrc = activeTrack.canvasVideoSrc || currentAlbum.canvasVideoSrc;
 
+  const handleToggleSpineShelf = useCallback(() => {
+    setShowSpineShelf((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('canzoni_spine_shelf', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleCrackle = useCallback(() => {
+    setCrackleEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('canzoni_vinyl_crackle', String(next));
+      } catch {
+        // ignore
+      }
+      if (!next) {
+        vinylCrackle.stop();
+      }
+      return next;
+    });
+  }, []);
+
+  // Sync Web Audio Analog Vinyl Crackle & Needle-Drop with playback state
+  useEffect(() => {
+    if (isPlaying && crackleEnabled && !isMuted) {
+      const trackChanged = prevTrackForCrackleRef.current !== activeTrack.id;
+      prevTrackForCrackleRef.current = activeTrack.id;
+      if (trackChanged) {
+        vinylCrackle.playNeedleDrop();
+      }
+      vinylCrackle.start(true);
+    } else {
+      vinylCrackle.stop();
+    }
+    return () => {
+      vinylCrackle.stop();
+    };
+  }, [isPlaying, crackleEnabled, isMuted, activeTrack.id]);
+
   const handleSelectTrack = useCallback((index: number) => {
     setCurrentIndex(index);
     playTrack(currentAlbum.tracks[index]);
   }, [currentAlbum.tracks, playTrack]);
+
+  const handleSelectAlbumAndTrack = useCallback((album: AlbumData, trackIndex: number) => {
+    setCurrentAlbumId(album.id);
+    setCurrentIndex(trackIndex);
+    playTrack(album.tracks[trackIndex] || album.tracks[0]);
+  }, [playTrack]);
 
   const handlePrev = useCallback(() => {
     const prev = (currentIndex - 1 + currentAlbum.tracks.length) % currentAlbum.tracks.length;
@@ -537,8 +606,46 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
             )}
           </div>
 
-          {/* Right: Actions (Spotify mobile, EPK & Settings Menu) */}
+          {/* Right: Actions (View Toggle, Spotify mobile, EPK & Settings Menu) */}
           <div className="relative flex items-center gap-1.5 sm:gap-2.5 shrink-0 pb-0.5 md:pb-2">
+            {/* Two-Segment View Toggle: CAROSELLO / CUSTODIA (inspired by Wall / Shelf toggle) */}
+            <div
+              className={`hidden sm:flex items-center p-0.5 rounded-full border backdrop-blur-xl text-[9px] font-mono uppercase tracking-wider ${
+                isLightMode
+                  ? 'bg-black/5 border-black/15 text-gray-800'
+                  : 'bg-white/5 border-white/15 text-white/80'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => handleSetDisplayMode('carousel')}
+                className={`px-2.5 py-1 rounded-full font-bold transition-all ${
+                  displayMode === 'carousel'
+                    ? isLightMode
+                      ? 'bg-[#17181c] text-white shadow-sm'
+                      : 'bg-white text-[#17181c] shadow-sm'
+                    : 'opacity-65 hover:opacity-100'
+                }`}
+                title="Vista Carosello 3D con puntina"
+              >
+                Dischi
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSetDisplayMode('sleeve')}
+                className={`px-2.5 py-1 rounded-full font-bold transition-all ${
+                  displayMode === 'sleeve'
+                    ? isLightMode
+                      ? 'bg-[#17181c] text-white shadow-sm'
+                      : 'bg-white text-[#17181c] shadow-sm'
+                    : 'opacity-65 hover:opacity-100'
+                }`}
+                title="Estrai il vinile dalla custodia con puntina"
+              >
+                Custodia
+              </button>
+            </div>
+
             {/* Spotify Pill on Mobile if available */}
             {currentAlbum.spotifyAlbumUrl && (
               <a
@@ -652,6 +759,50 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
                       </button>
                     </div>
                   </div>
+
+                  {/* Fruscio Analogico Puntina (Web Audio Vinyl Crackle) */}
+                  <button
+                    onClick={handleToggleCrackle}
+                    className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between transition-all ${
+                      isLightMode ? 'hover:bg-black/5 text-gray-800' : 'hover:bg-white/10 text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Disc className="w-4 h-4 text-amber-400" />
+                      <span>Fruscio Puntina Vinile</span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md font-bold ${
+                        crackleEnabled
+                          ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+                          : 'bg-white/10 opacity-50'
+                      }`}
+                    >
+                      {crackleEnabled ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  {/* Scaffale Coste Vinili (26 Dischi) */}
+                  <button
+                    onClick={handleToggleSpineShelf}
+                    className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between transition-all ${
+                      isLightMode ? 'hover:bg-black/5 text-gray-800' : 'hover:bg-white/10 text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Library className="w-4 h-4 text-emerald-400" />
+                      <span>Scaffale Coste Vinili</span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md font-bold ${
+                        showSpineShelf
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          : 'bg-white/10 opacity-50'
+                      }`}
+                    >
+                      {showSpineShelf ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
 
                   {/* Sfondo Video Canvas (se disponibile) */}
                   {activeVideoSrc && (
@@ -921,8 +1072,20 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
         </div>
       </div>
 
-      {/* BOTTOM CONTROLS: Unified Hi-Fi Capsule */}
+      {/* BOTTOM CONTROLS: Vinyl Spine Shelf + Unified Hi-Fi Capsule */}
       <div className="relative z-20 flex flex-col items-center pb-[max(0.35rem,env(safe-area-inset-bottom))] px-2 sm:px-4 w-full shrink-0">
+        {/* Collector's Interactive Vinyl Spine Shelf (26 Spines) */}
+        {showSpineShelf && !showTracklist && (
+          <VinylSpineShelf
+            albums={discography}
+            currentAlbumId={currentAlbum.id}
+            activeTrackId={activeTrack.id}
+            isPlaying={isPlaying}
+            isLightMode={isLightMode}
+            onSelectAlbumAndTrack={handleSelectAlbumAndTrack}
+          />
+        )}
+
         <div className="relative w-full max-w-2xl flex flex-col items-center">
           {/* Unified Capsule */}
           <div
@@ -985,12 +1148,12 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
           {/* Divider */}
           <div className={`h-5 w-px shrink-0 hidden xs:block ${isLightMode ? 'bg-black/15' : 'bg-white/15'}`} />
 
-          {/* Right Section: Track Badge & Mute */}
-          <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
-            {/* Track indicator badge + toggle orbit */}
+          {/* Right Section: Track Badge, Spine Shelf Toggle, Vinyl Crackle FX, Share & Mute */}
+          <div className="flex items-center space-x-1 sm:space-x-1.5 shrink-0">
+            {/* Track indicator badge + toggle retro cover */}
             <button
               onClick={() => setShowTracklist((prev) => !prev)}
-              title={showTracklist ? "Comprimi orbita tracce" : "Espandi orbita semicircolare delle tracce"}
+              title={showTracklist ? "Torna al vinile" : "Gira la custodia (Tracklist sul retro)"}
               className={`font-mono text-[9px] sm:text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full font-bold tracking-wider flex items-center space-x-1 sm:space-x-1.5 transition-all duration-300 ${
                 showTracklist
                   ? 'bg-white text-black shadow-md shadow-white/30 scale-105 font-black'
@@ -1001,6 +1164,44 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
             >
               <ListMusic className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>{String(activeTrack.number).padStart(2, '0')}&thinsp;/&thinsp;{String(currentAlbum.tracks.length).padStart(2, '0')}</span>
+            </button>
+
+            {/* Toggle Vinyl Spine Shelf Button */}
+            <button
+              onClick={handleToggleSpineShelf}
+              title={showSpineShelf ? 'Nascondi scaffale coste vinili' : 'Mostra scaffale coste vinili (26 dischi)'}
+              aria-label="Mostra o nascondi scaffale coste vinili"
+              className={`hidden sm:flex p-1.5 sm:p-2 rounded-full transition-all ${
+                showSpineShelf
+                  ? isLightMode
+                    ? 'bg-black/10 text-gray-950'
+                    : 'bg-white/15 text-amber-300'
+                  : isLightMode
+                  ? 'text-gray-500 hover:bg-black/10'
+                  : 'text-white/45 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Library className="w-4 h-4" />
+            </button>
+
+            {/* Analog Vinyl Crackle FX Toggle Button */}
+            <button
+              onClick={handleToggleCrackle}
+              title={
+                crackleEnabled
+                  ? 'Fruscio puntina vinile ATTIVO (clicca per disattivare)'
+                  : 'Attiva fruscio analogico puntina vinile (Web Audio)'
+              }
+              aria-label="Fruscio analogico puntina vinile"
+              className={`p-1.5 sm:p-2 rounded-full transition-all ${
+                crackleEnabled
+                  ? 'text-amber-400 bg-amber-400/15 border border-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]'
+                  : isLightMode
+                  ? 'text-gray-500 hover:bg-black/10'
+                  : 'text-white/45 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Disc className={`w-4 h-4 ${crackleEnabled && isPlaying ? 'animate-spin-slow' : ''}`} />
             </button>
 
             {/* Share Song Button directly in Player Bar */}
