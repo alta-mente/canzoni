@@ -6,7 +6,6 @@ import { useTheme } from '../context/ThemeContext';
 import { VinylCarousel } from './VinylCarousel';
 import { VinylBackCover } from './VinylBackCover';
 import { VinylSpineShelf } from './VinylSpineShelf';
-import { vinylCrackle } from '../utils/vinylCrackle';
 import { 
   Play, 
   Pause, 
@@ -26,7 +25,6 @@ import {
   X,
   Copy,
   Check,
-  Disc,
   Library
 } from 'lucide-react';
 
@@ -159,20 +157,12 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
       return true;
     }
   });
-  const [crackleEnabled, setCrackleEnabled] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('canzoni_vinyl_crackle') !== 'false';
-    } catch {
-      return true;
-    }
-  });
   const [showLyricsModal, setShowLyricsModal] = useState<boolean>(() => {
     const initialRoute = (typeof window !== 'undefined' && (window as any).__INITIAL_SEO_ROUTE__) || null;
     return Boolean(initialRoute?.openLyrics);
   });
   const [copiedLyrics, setCopiedLyrics] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const prevTrackForCrackleRef = useRef<string | null>(null);
 
   const activeTrack = currentAlbum.tracks[currentIndex] || currentAlbum.tracks[0];
   // Track-specific video canvas takes precedence over album-level fallback video
@@ -189,38 +179,6 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
       return next;
     });
   }, []);
-
-  const handleToggleCrackle = useCallback(() => {
-    setCrackleEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('canzoni_vinyl_crackle', String(next));
-      } catch {
-        // ignore
-      }
-      if (!next) {
-        vinylCrackle.stop();
-      }
-      return next;
-    });
-  }, []);
-
-  // Sync Web Audio Analog Vinyl Crackle & Needle-Drop with playback state
-  useEffect(() => {
-    if (isPlaying && crackleEnabled && !isMuted) {
-      const trackChanged = prevTrackForCrackleRef.current !== activeTrack.id;
-      prevTrackForCrackleRef.current = activeTrack.id;
-      if (trackChanged) {
-        vinylCrackle.playNeedleDrop();
-      }
-      vinylCrackle.start(true);
-    } else {
-      vinylCrackle.stop();
-    }
-    return () => {
-      vinylCrackle.stop();
-    };
-  }, [isPlaying, crackleEnabled, isMuted, activeTrack.id]);
 
   const handleSelectTrack = useCallback((index: number) => {
     setCurrentIndex(index);
@@ -760,28 +718,6 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Fruscio Analogico Puntina (Web Audio Vinyl Crackle) */}
-                  <button
-                    onClick={handleToggleCrackle}
-                    className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between transition-all ${
-                      isLightMode ? 'hover:bg-black/5 text-gray-800' : 'hover:bg-white/10 text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Disc className="w-4 h-4 text-amber-400" />
-                      <span>Fruscio Puntina Vinile</span>
-                    </div>
-                    <span
-                      className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md font-bold ${
-                        crackleEnabled
-                          ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                          : 'bg-white/10 opacity-50'
-                      }`}
-                    >
-                      {crackleEnabled ? 'ON' : 'OFF'}
-                    </span>
-                  </button>
-
                   {/* Scaffale Coste Vinili (26 Dischi) */}
                   <button
                     onClick={handleToggleSpineShelf}
@@ -1182,26 +1118,6 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
               }`}
             >
               <Library className="w-4 h-4" />
-            </button>
-
-            {/* Analog Vinyl Crackle FX Toggle Button */}
-            <button
-              onClick={handleToggleCrackle}
-              title={
-                crackleEnabled
-                  ? 'Fruscio puntina vinile ATTIVO (clicca per disattivare)'
-                  : 'Attiva fruscio analogico puntina vinile (Web Audio)'
-              }
-              aria-label="Fruscio analogico puntina vinile"
-              className={`p-1.5 sm:p-2 rounded-full transition-all ${
-                crackleEnabled
-                  ? 'text-amber-400 bg-amber-400/15 border border-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]'
-                  : isLightMode
-                  ? 'text-gray-500 hover:bg-black/10'
-                  : 'text-white/45 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <Disc className={`w-4 h-4 ${crackleEnabled && isPlaying ? 'animate-spin-slow' : ''}`} />
             </button>
 
             {/* Share Song Button directly in Player Bar */}

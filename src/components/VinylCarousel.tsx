@@ -219,76 +219,6 @@ export const VinylCarousel: React.FC<VinylCarouselProps> = React.memo(({
     };
   }, [displayMode, activeTrack]);
 
-  // Precision Tonearm Component (rests at -8°, drops to +25° onto the vinyl when playing)
-  const renderTonearm = (variant: 'carousel' | 'sleeve') => {
-    const angle = isPlaying ? 25 : -8;
-    const posClass =
-      variant === 'sleeve'
-        ? '-right-7 sm:-right-10 md:-right-12 top-3 sm:top-5'
-        : '-right-5 sm:-right-8 md:-right-10 top-2 sm:top-4';
-
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          togglePlay();
-        }}
-        title={isPlaying ? 'Solleva la puntina (Pausa)' : 'Posa la puntina sul disco (Play)'}
-        aria-label={isPlaying ? 'Solleva la puntina' : 'Posa la puntina sul disco'}
-        className={`absolute ${posClass} z-40 w-12 sm:w-16 h-36 sm:h-48 md:h-56 pointer-events-auto cursor-pointer group/arm focus:outline-none select-none`}
-      >
-        {/* Pivot Base Assembly */}
-        <div className="absolute top-2 right-2 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-neutral-700 via-neutral-900 to-black border border-white/25 shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center">
-          <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-neutral-800 border border-white/30 flex items-center justify-center">
-            <div
-              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                isPlaying
-                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.95)]'
-                  : 'bg-white/35 group-hover/arm:bg-amber-300'
-              }`}
-            />
-          </div>
-        </div>
-
-        {/* Rotating Arm Rod + Counterweight + Headshell */}
-        <div
-          style={{
-            transformOrigin: 'calc(100% - 22px) 22px',
-            transform: `rotate(${angle}deg)`,
-          }}
-          className="w-full h-full transition-transform duration-[850ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] pointer-events-none"
-        >
-          {/* Counterweight behind pivot */}
-          <div className="absolute top-0 right-[17px] sm:right-[23px] w-2.5 sm:w-3 h-3.5 sm:h-4 rounded-[2px] bg-gradient-to-r from-neutral-500 via-neutral-300 to-neutral-600 border border-black/50 shadow-md" />
-
-          {/* Main Thin Tonearm Rod (112px+ scaled) */}
-          <div className="absolute top-6 right-[20px] sm:right-[27px] w-[2.5px] sm:w-[3px] h-24 sm:h-32 md:h-36 bg-gradient-to-b from-neutral-200 via-neutral-400 to-neutral-300 rounded-full shadow-[2px_6px_12px_rgba(0,0,0,0.75)]" />
-
-          {/* Angled Headshell & Cartridge at the tip */}
-          <div
-            style={{
-              transform: 'rotate(22deg)',
-              transformOrigin: 'top center',
-            }}
-            className="absolute top-[116px] sm:top-[146px] md:top-[162px] right-[17px] sm:right-[23.5px] w-2.5 sm:w-3 h-6 sm:h-7 rounded-[2px] bg-gradient-to-b from-[#17181c] to-black border border-white/30 shadow-[0_6px_14px_rgba(0,0,0,0.85)] flex flex-col items-center justify-end pb-0.5"
-          >
-            {/* Headshell Finger Lift */}
-            <div className="absolute -right-2 top-1.5 w-2 h-[1.5px] bg-neutral-300 rounded-full rotate-[-15deg]" />
-            {/* Stylus glowing needle tip */}
-            <div
-              className={`w-1 h-1 rounded-full transition-all duration-300 ${
-                isPlaying
-                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,1)]'
-                  : 'bg-white/40'
-              }`}
-            />
-          </div>
-        </div>
-      </button>
-    );
-  };
-
   // Render vinyl disc
   const renderDisc = (track: Track, isCenter: boolean) => {
     const isThisPlaying = isCenter && isPlaying;
@@ -506,7 +436,6 @@ export const VinylCarousel: React.FC<VinylCarouselProps> = React.memo(({
             }`}
           >
             {renderDisc(displayedTrack, true)}
-            {renderTonearm('sleeve')}
           </div>
         </div>
 
@@ -615,7 +544,6 @@ export const VinylCarousel: React.FC<VinylCarouselProps> = React.memo(({
             }}
           >
             {renderDisc(track, isCenter)}
-            {isCenter && renderTonearm('carousel')}
           </div>
         );
       })}
