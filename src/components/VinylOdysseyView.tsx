@@ -493,9 +493,9 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
           1. TOP NAVIGATION & IDENTITY BAR (Full-width, perfectly aligned)
           ───────────────────────────────────────────────────────────── */}
       <header className="relative z-50 w-full border-b border-white/10 sm:border-white/15 pb-2 md:pb-0">
-        <div className="w-full flex items-center md:items-end justify-between gap-3 sm:gap-4">
+        <div className="w-full flex items-center md:items-end justify-between gap-2 sm:gap-3">
           {/* Left: Artist Identity + Album Tabs (Desktop) */}
-          <div className="flex items-center md:items-end gap-3 sm:gap-5 shrink-0 min-w-0">
+          <div className="flex items-center md:items-end gap-2.5 sm:gap-4 flex-1 min-w-0">
             {/* Artist Brand Tag - ALWAYS VISIBLE on mobile & desktop */}
             <div className="flex flex-col pr-1 pb-0.5 md:pb-2.5 select-none shrink-0">
               <span className="text-[8px] sm:text-[9px] font-mono tracking-[0.22em] uppercase text-amber-400 font-bold leading-none">
@@ -514,7 +514,7 @@ export const VinylOdysseyView: React.FC<VinylOdysseyViewProps> = ({
                 {/* Desktop Navigation Tabs (Hidden on mobile, replaced by row 2) */}
                 <nav
                   aria-label="Selezione Album"
-                  className="hidden md:flex items-end gap-1.5 sm:gap-2 mb-[-1px]"
+                  className="hidden md:flex items-end gap-1.5 mb-[-1px] min-w-0 overflow-x-auto no-scrollbar"
                 >
               {discography.map((album, idx) => {
                 const isSelected = album.id === currentAlbum.id;
