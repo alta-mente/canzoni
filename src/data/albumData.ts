@@ -79,6 +79,8 @@ export const resolveAssetUrl = (rawUrl?: string): string => {
 
   if (resolved.includes('/audio-fette/') && !resolved.includes('?v=')) {
     resolved = `${resolved}?v=5`;
+  } else if (resolved.includes('/audio/') && !resolved.includes('?v=')) {
+    resolved = `${resolved}?v=2`;
   }
   return resolved;
 };
