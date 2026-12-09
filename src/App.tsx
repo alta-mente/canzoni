@@ -54,7 +54,8 @@ export const App: React.FC = () => {
       localStorage.removeItem('antigravity_discography_v8');
       localStorage.removeItem('antigravity_discography_v9');
       localStorage.removeItem('antigravity_discography_v10');
-      const saved = localStorage.getItem('antigravity_discography_v11');
+      localStorage.removeItem('antigravity_discography_v11');
+      const saved = localStorage.getItem('antigravity_discography_v12');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -77,7 +78,7 @@ export const App: React.FC = () => {
       })
       .then((data) => {
         if (data && Array.isArray(data) && data.length > 0) {
-          const hasLocalCustom = !!localStorage.getItem('antigravity_discography_v11');
+          const hasLocalCustom = !!localStorage.getItem('antigravity_discography_v12');
           if (!hasLocalCustom) {
             setAlbums(data.map(normalizeAlbum));
           }

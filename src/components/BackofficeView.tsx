@@ -12,7 +12,7 @@ import {
   setOwnerTrackingExcluded,
 } from '../utils/analytics';
 
-const STORAGE_KEY = 'antigravity_discography_v11';
+const STORAGE_KEY = 'antigravity_discography_v12';
 import { 
   ArrowLeft, 
   Save, 
