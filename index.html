@@ -92,8 +92,11 @@
                 "name": "Una Vertigine",
                 "datePublished": "2026-12-07",
                 "image": "https://alta-mente.github.io/canzoni/images/albums/una-vertigine-cover.jpeg",
-                "sameAs": "https://open.spotify.com/album/6UkIYxnROSCoFEbM1VplWu",
-                "numTracks": 6,
+                "sameAs": [
+                  "https://open.spotify.com/album/6UkIYxnROSCoFEbM1VplWu",
+                  "https://suno.com/album/50dffe78-6afd-491f-a37b-cc279c59683f"
+                ],
+                "numTracks": 10,
                 "byArtist": { "@id": "https://alta-mente.github.io/canzoni/#artist" },
                 "track": [
                   {
@@ -188,11 +191,18 @@
         <p>Nato e cresciuto a Pesaro, Alessandro Rocchi scrive poesie, testi e canzoni d'autore ispirate alla grande tradizione italiana (Fabrizio De André, Lucio Dalla, Rino Gaetano, Franco Battiato) con sonorità indie rock, alternative R&amp;B e noir contemporaneo.</p>
         <section>
           <h2>Album: Una Vertigine (2026)</h2>
-          <p>Tre racconti sospesi nel vuoto: Dirti addio, Una vertigine e Non mi puoi più chiamare.</p>
+          <p>Dieci racconti sospesi nel vuoto: Dentro le persone, Se il buio ti mette paura, Sono la cosa migliore che hai, Sepolto nel tuo gelo, Restare, Tutto quello che cerchiamo, Odio questa fase, Non mi puoi più chiamare, Una vertigine e Dirti addio.</p>
           <ul>
-            <li>01. Dirti addio — «Non ho fatto in tempo a salutare, a dirti resta o almeno guarda indietro, sei scivolato via senza parlare, come una crepa che attraversa il vetro.»</li>
-            <li>02. Una vertigine — «Sei l'unico traffico che ho nella testa, e mi chiedo se è il caso di spingermi oltre, se farti vedere la faccia più onesta.»</li>
-            <li>03. Non mi puoi più chiamare — «Sono a un passo dal dimenticarti, dalla voglia di ricominciare, a un passo da una vita in cui non mi puoi più chiamare.»</li>
+            <li>01. Dentro le persone</li>
+            <li>02. Se il buio ti mette paura</li>
+            <li>03. Sono la cosa migliore che hai</li>
+            <li>04. Sepolto nel tuo gelo</li>
+            <li>05. Restare</li>
+            <li>06. Tutto quello che cerchiamo</li>
+            <li>07. Odio questa fase</li>
+            <li>08. Non mi puoi più chiamare</li>
+            <li>09. Una vertigine</li>
+            <li>10. Dirti addio</li>
           </ul>
         </section>
         <section>
@@ -231,7 +241,7 @@
     <script>
       (function () {
         try {
-          var BUILD_VER = '2026-12-09-v12';
+          var BUILD_VER = '2026-12-09-v13';
           if (localStorage.getItem('antigravity_build_version') !== BUILD_VER) {
             localStorage.removeItem('antigravity_discography_custom');
             localStorage.removeItem('antigravity_discography_v2');
@@ -244,6 +254,7 @@
             localStorage.removeItem('antigravity_discography_v9');
             localStorage.removeItem('antigravity_discography_v10');
             localStorage.removeItem('antigravity_discography_v11');
+            localStorage.removeItem('antigravity_discography_v12');
             localStorage.setItem('antigravity_build_version', BUILD_VER);
             if ('caches' in window) {
               caches.keys().then(function (names) {

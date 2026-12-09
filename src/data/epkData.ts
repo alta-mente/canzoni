@@ -168,22 +168,26 @@ export const EPK_DATA: EPKData = {
   pressReleases: [
     {
       id: "pr-vertigine",
-      title: "«UNA VERTIGINE»: IL NUOVO CAPITOLO DI ALESSANDRO ROCCHI",
-      subtitle: "Tre tracce inedite («Dirti addio», «Una vertigine» e «Non mi puoi più chiamare») sospese tra l'assenza e il magnetismo notturno.",
-      date: "30 Ottobre 2026",
+      title: "«UNA VERTIGINE»: IL NUOVO ALBUM DI ALESSANDRO ROCCHI",
+      subtitle: "Dieci racconti sospesi tra assenza, magnetismo notturno e verità interiori, ora disponibile su Spotify.",
+      date: "7 Dicembre 2026",
       albumId: "una-vertigine",
       body: [
-        "Esce «Una Vertigine», il nuovo progetto discografico del cantautore e paroliere pesarese Alessandro Rocchi, guidato dai tre brani inediti «Dirti addio», «Una vertigine» e «Non mi puoi più chiamare».",
-        "In «Dirti addio», una ballata indie rock dal crescendo emotivo intenso, l'autore fotografa l'istante in cui una stanza diventa una trincea dopo un addio rimasto senza parole. In «Una vertigine», atmosfere late-night neo-soul e alternative R&B accompagnano il racconto di una caduta libera emotiva a gravità zero. Chiude «Non mi puoi più chiamare», una riflessione lucida e notturna sui legami intermittenti e sul coraggio di ricominciare.",
-        "«Sono tre canzoni che parlano dell'equilibrio perduto: quando qualcuno scivola via come una crepa sul vetro, quando un incontro ti toglie il pavimento da sotto i piedi e quando arriva il momento di voltare pagina», racconta Alessandro Rocchi."
+        "Esce su Spotify e sulle piattaforme digitali «Una Vertigine», il nuovo album di dieci tracce del cantautore e paroliere pesarese Alessandro Rocchi.",
+        "Dall'apertura intensa di «Dentro le persone» e «Se il buio ti mette paura» fino alla title-track «Una vertigine» e alla chiusura di «Dirti addio», il disco alterna ballate indie rock, sfumature alternative R&B, soul notturno e folk acustico con una scrittura diretta e cinematografica.",
+        "«Sono dieci canzoni che parlano dell'equilibrio perduto: quando qualcuno scivola via come una crepa sul vetro, quando un incontro ti toglie il pavimento da sotto i piedi e quando scegli di restare e respirare senza fuggire», racconta Alessandro Rocchi."
       ],
       trackByTrack: [
-        { title: "01. Dirti addio", notes: "«Non ho fatto in tempo a salutare, a dirti resta o almeno guarda indietro: sei scivolato via senza parlare, come una crepa che attraversa il vetro.»" },
-        { title: "02. Una vertigine", notes: "«Sei l'unico traffico che ho nella testa, e mi chiedo se è il caso di spingermi oltre, se farti vedere la faccia più onesta.»" },
-        { title: "03. Non mi puoi più chiamare", notes: "«Sono a un passo dal dimenticarti, dalla voglia di ricominciare, a un passo da una vita in cui non mi puoi più chiamare.»" },
+        { title: "01. Dentro le persone", notes: "«Sotto un cielo senza pace, dietro un vetro illuminato, c’è qualcuno che sorride con il cuore disarmato.»" },
+        { title: "02. Se il buio ti mette paura", notes: "«Tu guarda davanti, ti guido, non serve sapere perché: se il buio ti mette paura ci sono io prima di te.»" },
+        { title: "03. Sono la cosa migliore che hai", notes: "«Tu tieni la foto col filtro migliore, io quella sfocata, chissà chi ha ragione: sono io la cosa migliore che avrai.»" },
         { title: "04. Sepolto nel tuo gelo", notes: "«Su in cima alla montagna dove il freddo morde i denti, mi hai sepolto nel tuo gelo finché il sole è filtrato.»" },
-        { title: "05. Odio questa fase", notes: "«Odio questa fase, questo restare a metà: con un piede sulla porta, che freddo in città.»" },
-        { title: "06. Sono la cosa migliore che hai", notes: "«Tu tieni la foto col filtro migliore, io quella sfocata, chissà chi ha ragione: sono io la cosa migliore che avrai.»" }
+        { title: "05. Restare", notes: "«La vita è bella quando va piano, quando non devi arrivare lontano: restare, respirare, sentire tutto senza capire.»" },
+        { title: "06. Tutto quello che cerchiamo", notes: "«Un piano perfetto per non fallire, basta non scegliere, basta sparire: tengo le porte a metà, per prudenza, chiamo equilibrio la mia assenza.»" },
+        { title: "07. Odio questa fase", notes: "«Odio questa fase, questo restare a metà: con un piede sulla porta, che freddo in città.»" },
+        { title: "08. Non mi puoi più chiamare", notes: "«Sono a un passo dal dimenticarti, dalla voglia di ricominciare, a un passo da una vita in cui non mi puoi più chiamare.»" },
+        { title: "09. Una vertigine", notes: "«Sei l'unico traffico che ho nella testa, e mi chiedo se è il caso di spingermi oltre, se farti vedere la faccia più onesta.»" },
+        { title: "10. Dirti addio", notes: "«Non ho fatto in tempo a salutare, a dirti resta o almeno guarda indietro: sei scivolato via senza parlare, come una crepa che attraversa il vetro.»" }
       ]
     },
     {
